@@ -1,0 +1,200 @@
+# RL Framework Configuration - Version 3.4 December 2024
+
+# MDP Configuration
+mdp:
+  state_dim: 1536
+  action_dim: 100000
+  max_episode_length: 50
+  vocab_size: 50000
+
+  # State components dimensions
+  prefix_embedding_dim: 768
+  language_encoding_dim: 2
+  linguistic_features_dim: 256
+  phonetic_features_dim: 256
+  positional_features_dim: 254
+
+# Reward Configuration
+reward:
+  # Weights for multi-objective reward
+  lambda_grammar: 0.40
+  lambda_prosody: 0.30
+  lambda_distribution: 0.20
+  lambda_diversity: 0.10
+
+  # Grammar reward components
+  grammar:
+    alpha_perplexity: 0.5
+    alpha_pos_coherence: 0.3
+    alpha_morph_agreement: 0.2
+
+  # Prosody reward components
+  prosody:
+    beta_f0_continuity: 0.5
+    beta_duration: 0.3
+    beta_energy: 0.2
+    f0_tau: 15.0  # Hz
+    max_z_score: 3.0
+
+  # Distribution matching
+  distribution:
+    kl_max: 5.0
+    update_frequency: 100  # episodes
+
+  # Diversity (entropy)
+  diversity:
+    initial_weight: 0.15
+    mid_weight: 0.10
+    final_weight: 0.05
+
+# RL Algorithm Configuration
+rl:
+  algorithm: "ppo"  # Options: ppo, dqn, sarsa, q_learning
+
+  # PPO Configuration
+  ppo:
+    learning_rate: 3e-4
+    batch_size: 256
+    num_epochs: 100
+    mini_batches_per_epoch: 4
+    epsilon_clip: 0.2
+    value_coefficient: 0.5
+    entropy_coefficient: 0.01
+    entropy_decay: 0.001
+    gamma: 1.0
+    gae_lambda: 0.95
+
+    # Curriculum learning
+    curriculum:
+      exploration_phase: 30  # epochs
+      balanced_phase: 40     # epochs
+      exploitation_phase: 30 # epochs
+
+  # DQN Configuration
+  dqn:
+    learning_rate: 3e-4
+    replay_buffer_size: 50000
+    target_update_frequency: 1000
+    epsilon_initial: 1.0
+    epsilon_final: 0.05
+    epsilon_decay_steps: 20000
+    soft_update_tau: 0.001
+    gamma: 0.99
+
+  # SARSA Configuration
+  sarsa:
+    learning_rate: 1e-3
+    epsilon: 0.1
+    gamma: 0.99
+
+  # Q-Learning Configuration
+  q_learning:
+    learning_rate: 1e-3
+    epsilon: 0.1
+    gamma: 0.99
+
+# Training Configuration
+training:
+  num_epochs: 100
+  checkpoint_freq: 10
+  eval_freq: 5
+  save_dir: "./checkpoints"
+  log_dir: "./logs"
+  seed: 42
+
+# TTS Configuration
+tts:
+  tacotron2:
+    encoder_dim: 512
+    decoder_dim: 1024
+    attention_dim: 128
+    num_mels: 80
+    n_fft: 2048
+    hop_length: 512
+    win_length: 2048
+    f_min: 0
+    f_max: 8000
+    sample_rate: 16000
+
+  # Boundary-aware prosody predictor
+  prosody_predictor:
+    hidden_dim: 512
+    num_layers: 6
+    num_heads: 8
+    dropout: 0.1
+    f0_tau: 50  # ms
+
+  # Multi-variant generation
+  variants:
+    num_variants: 3
+    pitch_variation: 0.2
+    duration_scale: 1.2
+    energy_boost: 3  # dB
+
+  # Learned critic
+  critic:
+    hidden_dim: 512
+    dropout: 0.1
+    freeze_encoder: true
+
+# Data Configuration
+data:
+  languages: ["Hindi", "Marathi"]
+  train_size: 12.0  # hours
+  synthetic_size: 28.8  # hours
+  val_size: 2.0
+  test_size: 2.0
+  seed_utterances: 1000
+  sample_rate: 16000
+
+# Feature Extraction
+features:
+  # Linguistic features
+  use_pos_tags: true
+  use_dependency: true
+  use_morphology: true
+  max_pos_types: 17
+  max_dep_relations: 42
+
+  # Phonetic features
+  use_phonetic_encoding: true
+  phonetic_encoder_hidden: 128
+  phonetic_encoder_layers: 2
+
+  # Positional features
+  use_positional: true
+  max_position_embeddings: 128
+
+# Evaluation Configuration
+evaluation:
+  # Linguistic metrics
+  evaluate_grammar: true
+  evaluate_pos: true
+  evaluate_morphology: true
+  evaluate_diversity: true
+
+  # Acoustic metrics
+  evaluate_f0: true
+  evaluate_duration: true
+  evaluate_spectral: true
+  evaluate_pesq: true
+
+  # Human evaluation
+  num_annotators: 6
+  num_eval_samples: 500
+  likert_scale: 5
+
+# Paths
+paths:
+  data_dir: "./data"
+  mucs_corpus: "./data/mucs"
+  ai4bharat: "./data/ai4bharat"
+  inhouse: "./data/inhouse"
+  models_dir: "./models"
+  results_dir: "./results"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "[%(asctime)s] %(levelname)s: %(message)s"
+  tensorboard: true
